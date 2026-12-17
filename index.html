@@ -268,9 +268,9 @@ const SUPABASE_URL = "https://ywkpqdrsvesygccrtlbn.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_XTVYLMyrPhMoN3-i6fQ2dw_AihxGgEO";
 const FN = SUPABASE_URL + "/functions/v1/interview";
 const TOPIC = new URLSearchParams(location.search).get("t") === "dad" ? "dad" : "mum";  // ?t=dad opens the Dad interview
-const TOTALS = TOPIC === "dad" ? { sibling: 20, spouse: 10 } : { sibling: 23, spouse: 12, brother: 15 };
+const TOTALS = TOPIC === "dad" ? { sibling: 21, spouse: 10 } : { sibling: 23, spouse: 12, brother: 15 };
 const SECTIONS = TOPIC === "dad" ? {
-  sibling: ["Dad, the man","Dad, the man","Dad, the man","Dad, the man","Dad, the man","The houses","The houses","The houses","The two of them","The two of them","The two of them","The two of them","Room to dance","Room to dance","Room to dance","Room to dance","What they gave","What they gave","To close","To close"],
+  sibling: ["Dad, the man","Dad, the man","Dad, the man","Dad, the man","Dad, the man","The houses","The houses","The houses","The two of them","The two of them","The two of them","The two of them","Room to dance","Room to dance","Room to dance","Room to dance","Room to dance","What they gave","What they gave","To close","To close"],
   spouse: ["Meeting him","Meeting him","Meeting him","From a little outside","From a little outside","From a little outside","From a little outside","What he gives","To close","To close"]
 } : {
   sibling: ["Who she was to you","Who she was to you","Before us","Before us","Before us","The Mum you had","The Mum you had","The Mum you had","The Mum you had","The Mum you had","Her inner life","Her inner life","Her inner life","Her inner life","The harder ground","The harder ground","The harder ground","The harder ground","What she left","What she left","What she left","To close","To close"],
