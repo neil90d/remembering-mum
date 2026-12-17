@@ -123,7 +123,7 @@ input[type=text] { flex: 1 1 12rem; }
     <span class="label">For the book about Mum</span>
     <h1 id="h-start">Remembering Mum</h1>
     <p>This is a conversation, not a form. Claude, an AI, will ask you about Mum one question at a time and follow up the way a good listener would. You can talk or type. Your answers save as you go, so you can stop and come back to this link on the same device any time.</p>
-    <p>It takes 45 minutes to an hour for Mum's children, and about half an hour for partners. It doesn't have to be in one sitting, though one sitting in a quiet space might help you go deeper. You can pass on any question, and at the end you can say what you'd want kept out of the book. What you say is saved privately for Neil. No one else can read it.</p>
+    <p>It takes 45 minutes to an hour for Mum's children, and about half an hour for everyone else. It doesn't have to be in one sitting, though one sitting in a quiet space might help you go deeper. You can pass on any question, and at the end you can say what you'd want kept out of the book. What you say is saved privately for Neil. No one else can read it.</p>
   </div>
 
   <p class="note" id="no-link" hidden>This page only works from the link Neil sent. Please open that link again.</p>
@@ -134,11 +134,15 @@ input[type=text] { flex: 1 1 12rem; }
       <span class="label">Mum's children</span>
       <div class="names" id="names-sib"><span class="empty" id="names-loading">Loading names…</span></div>
     </div>
+    <div class="group" id="grp-fam" hidden>
+      <span class="label">Mum's family</span>
+      <div class="names" id="names-fam"></div>
+    </div>
     <div class="group" id="grp-sp" hidden>
       <span class="label">Partners</span>
       <div class="names" id="names-sp"></div>
     </div>
-    <div class="other">
+    <div class="other" id="other-box">
       <span class="label">Not on the list?</span>
       <div class="row">
         <input type="text" id="other-name" placeholder="Your first name" autocomplete="given-name" aria-label="Your first name">
@@ -184,6 +188,7 @@ input[type=text] { flex: 1 1 12rem; }
         <select id="add-role" aria-label="Role">
           <option value="sibling">Mum's child</option>
           <option value="spouse">Partner</option>
+          <option value="brother">Mum's brother</option>
         </select>
         <input type="text" id="add-partner" placeholder="Married to (optional)" aria-label="Married to">
         <button class="btn" id="add-go" type="button">Add</button>
@@ -251,10 +256,11 @@ input[type=text] { flex: 1 1 12rem; }
 const SUPABASE_URL = "https://ywkpqdrsvesygccrtlbn.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_XTVYLMyrPhMoN3-i6fQ2dw_AihxGgEO";
 const FN = SUPABASE_URL + "/functions/v1/interview";
-const TOTALS = { sibling: 23, spouse: 12 };
+const TOTALS = { sibling: 23, spouse: 12, brother: 14 };
 const SECTIONS = {
   sibling: ["Who she was to you","Who she was to you","Before us","Before us","Before us","The Mum you had","The Mum you had","The Mum you had","The Mum you had","The Mum you had","Her inner life","Her inner life","Her inner life","Her inner life","The harder ground","The harder ground","The harder ground","The harder ground","What she left","What she left","What she left","To close","To close"],
-  spouse: ["Meeting her","Meeting her","Meeting her","Meeting her","From a little outside","From a little outside","From a little outside","From a little outside","What she left","What she left","To close","To close"]
+  spouse: ["Meeting her","Meeting her","Meeting her","Meeting her","From a little outside","From a little outside","From a little outside","From a little outside","What she left","What she left","To close","To close"],
+  brother: ["Your big sister","Your big sister","Your big sister","Your big sister","Viv as a young woman","Viv as a young woman","Viv as a young woman","Sister and aunty","Sister and aunty","Sister and aunty","What she left","What she left","To close","To close"]
 };
 
 // ---------- Helpers ----------
@@ -301,14 +307,23 @@ const ADMIN = params.has("neil") || params.has("code") || /(^|[#&])(access_token
 
 // ---------- State ----------
 let people = [];
+const ONLY = params.get("p");  // a personal link (?k=...&p=<id>) shows just that person
 let C = null;            // { key, id, token, name, role }
 let turns = [], qNow = 0, done = false, busy = false, lastFailed = null;
 
 // ---------- Start screen ----------
 function renderPeople() {
-  const sib = $("names-sib"), sp = $("names-sp");
-  sib.textContent = ""; sp.textContent = "";
-  const sibs = people.filter(p => p.role !== "spouse"), sps = people.filter(p => p.role === "spouse");
+  const sib = $("names-sib"), sp = $("names-sp"), fam = $("names-fam");
+  sib.textContent = ""; sp.textContent = ""; fam.textContent = "";
+  let list = people;
+  if (ONLY && people.some(p => p.id === ONLY)) {
+    list = people.filter(p => p.id === ONLY);
+    $("other-box").hidden = true;
+  }
+  const sibs = list.filter(p => p.role === "sibling"), sps = list.filter(p => p.role === "spouse"), fams = list.filter(p => p.role === "brother");
+  for (const p of fams) fam.append(nameBtn(p));
+  $("grp-fam").hidden = !fams.length;
+  sib.closest(".group").hidden = !sibs.length && list !== people;
   if (!sibs.length) { const e = document.createElement("span"); e.className = "empty"; e.textContent = "No names yet. Use \"Not on the list\" below."; sib.append(e); }
   for (const p of sibs) sib.append(nameBtn(p));
   for (const p of sps) sp.append(nameBtn(p));
@@ -388,7 +403,7 @@ function addWait(text) {
 }
 function scrollDown() { const s = $("scroll"); s.scrollTop = s.scrollHeight; }
 function updateProgress() {
-  const role = C && C.role === "spouse" ? "spouse" : "sibling", total = TOTALS[role];
+  const role = C && TOTALS[C.role] ? C.role : "sibling", total = TOTALS[role];
   if (done) { $("progress").textContent = "Finished. Thank you."; $("bar").style.width = "100%"; return; }
   if (!qNow) { $("progress").textContent = "Getting started"; $("bar").style.width = "0%"; return; }
   const i = Math.min(qNow, total);
@@ -591,7 +606,7 @@ function renderPlist(list) {
     const row = document.createElement("div"); row.className = "resp-item";
     const who = document.createElement("div");
     const n = document.createElement("span"); n.className = "who"; n.textContent = p.name;
-    const m = document.createElement("span"); m.className = "meta"; m.textContent = "  " + (p.is_neil ? "You" : p.role === "spouse" ? "Partner" + (p.partner ? " of " + p.partner : "") : "Mum's child");
+    const m = document.createElement("span"); m.className = "meta"; m.textContent = "  " + (p.is_neil ? "You" : p.role === "spouse" ? "Partner" + (p.partner ? " of " + p.partner : "") : p.role === "brother" ? "Mum's brother" : "Mum's child");
     who.append(n, m); row.append(who);
     if (!p.is_neil) {
       const rm = document.createElement("button"); rm.className = "btn quiet"; rm.type = "button"; rm.textContent = "Remove";
