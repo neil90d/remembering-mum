@@ -120,10 +120,17 @@ input[type=text] { flex: 1 1 12rem; }
 
 <section id="start" class="wrap" aria-labelledby="h-start">
   <div class="intro">
-    <span class="label">For the book about Mum</span>
+    <span class="label" id="intro-label">For the book about Mum</span>
     <h1 id="h-start">Remembering Mum</h1>
+    <div id="intro-mum">
     <p>This is a conversation, not a form. Claude, an AI, will ask you about Mum one question at a time and follow up the way a good listener would. You can talk or type. Your answers save as you go, so you can stop and come back to this link on the same device any time.</p>
     <p>It takes 45 minutes to an hour for Mum's children, and about half an hour for everyone else. It doesn't have to be in one sitting, though one sitting in a quiet space might help you go deeper. You can pass on any question, and at the end you can say what you'd want kept out of the book. What you say is saved privately for Neil. No one else can read it.</p>
+    </div>
+    <div id="intro-dad" hidden>
+    <p>The book has grown. It's still centred on Mum, but Dad built or made the eleven homes we grew up in, and the room to dance was something they both gave us. This conversation is about Dad, about the two of them together, and about how each of them gave us room to choose our own lives.</p>
+    <p>Like the one about Mum, it's a conversation, not a form. Claude, an AI, asks one question at a time and follows up like a good listener. You can talk or type, and your answers save as you go, so you can stop and come back to this link on the same device. It takes 30 to 45 minutes for Dad's children, and about 20 minutes for partners. You can pass on any question, and at the end you can say what you'd want left out of the book, or kept from Dad.</p>
+    <p>The book is a surprise for Dad, so please don't mention it to him. What you say is saved privately for Neil. No one else can read it.</p>
+    </div>
   </div>
 
   <p class="note" id="no-link" hidden>This page only works from the link Neil sent. Please open that link again.</p>
@@ -147,7 +154,7 @@ input[type=text] { flex: 1 1 12rem; }
       <div class="row">
         <input type="text" id="other-name" placeholder="Your first name" autocomplete="given-name" aria-label="Your first name">
         <select id="other-role" aria-label="How you're related">
-          <option value="sibling">One of Mum's children</option>
+          <option value="sibling" id="other-sib-opt">One of Mum's children</option>
           <option value="spouse">Married to one of them</option>
         </select>
         <button class="btn" id="other-go" type="button">Start</button>
@@ -174,6 +181,10 @@ input[type=text] { flex: 1 1 12rem; }
     <div class="group">
       <span class="label">The link to send</span>
       <div class="linkbox"><code id="share-link"></code><button class="btn" id="share-copy" type="button">Copy</button></div>
+    </div>
+    <div class="group">
+      <span class="label">The Dad interview link</span>
+      <div class="linkbox"><code id="share-link-dad"></code><button class="btn" id="share-copy-dad" type="button">Copy</button></div>
     </div>
     <div class="group">
       <span class="label">Conversations so far</span>
@@ -256,8 +267,12 @@ input[type=text] { flex: 1 1 12rem; }
 const SUPABASE_URL = "https://ywkpqdrsvesygccrtlbn.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_XTVYLMyrPhMoN3-i6fQ2dw_AihxGgEO";
 const FN = SUPABASE_URL + "/functions/v1/interview";
-const TOTALS = { sibling: 23, spouse: 12, brother: 15 };
-const SECTIONS = {
+const TOPIC = new URLSearchParams(location.search).get("t") === "dad" ? "dad" : "mum";  // ?t=dad opens the Dad interview
+const TOTALS = TOPIC === "dad" ? { sibling: 20, spouse: 10 } : { sibling: 23, spouse: 12, brother: 15 };
+const SECTIONS = TOPIC === "dad" ? {
+  sibling: ["Dad, the man","Dad, the man","Dad, the man","Dad, the man","Dad, the man","The houses","The houses","The houses","The two of them","The two of them","The two of them","The two of them","Room to dance","Room to dance","Room to dance","Room to dance","What they gave","What they gave","To close","To close"],
+  spouse: ["Meeting him","Meeting him","Meeting him","From a little outside","From a little outside","From a little outside","From a little outside","What he gives","To close","To close"]
+} : {
   sibling: ["Who she was to you","Who she was to you","Before us","Before us","Before us","The Mum you had","The Mum you had","The Mum you had","The Mum you had","The Mum you had","Her inner life","Her inner life","Her inner life","Her inner life","The harder ground","The harder ground","The harder ground","The harder ground","What she left","What she left","What she left","To close","To close"],
   spouse: ["Meeting her","Meeting her","Meeting her","Meeting her","From a little outside","From a little outside","From a little outside","From a little outside","What she left","What she left","To close","To close"],
   brother: ["Your big sister","Your big sister","Your big sister","Your big sister","Viv as a young woman","Viv as a young woman","Viv as a young woman","Viv as a young woman","Sister and aunty","Sister and aunty","Sister and aunty","What she left","What she left","To close","To close"]
@@ -308,6 +323,17 @@ const ADMIN = params.has("neil") || params.has("code") || /(^|[#&])(access_token
 // ---------- State ----------
 let people = [];
 const ONLY = params.get("p");  // a personal link (?k=...&p=<id>) shows just that person
+// The Dad interview keeps its own place on this device, apart from the Mum one.
+const NS = TOPIC === "dad" ? "dad-" : "mum-";
+const TITLE = TOPIC === "dad" ? "Remembering Dad" : "Remembering Mum";
+if (TOPIC === "dad") {
+  document.title = "Remembering Dad";
+  $("intro-label").textContent = "For the book about Mum and Dad";
+  $("h-start").textContent = "Remembering Dad";
+  $("intro-mum").hidden = true; $("intro-dad").hidden = false;
+  $("other-sib-opt").textContent = "One of Dad's children";
+  $("names-sib").closest(".group").querySelector(".label").textContent = "Dad's children";
+}
 let C = null;            // { key, id, token, name, role }
 let turns = [], qNow = 0, done = false, busy = false, lastFailed = null;
 
@@ -315,15 +341,15 @@ let turns = [], qNow = 0, done = false, busy = false, lastFailed = null;
 function renderPeople() {
   const sib = $("names-sib"), sp = $("names-sp"), fam = $("names-fam");
   sib.textContent = ""; sp.textContent = ""; fam.textContent = "";
-  let list = people;
-  if (ONLY && people.some(p => p.id === ONLY)) {
-    list = people.filter(p => p.id === ONLY);
+  let list = TOPIC === "dad" ? people.filter(p => p.role !== "brother") : people;
+  if (ONLY && list.some(p => p.id === ONLY)) {
+    list = list.filter(p => p.id === ONLY);
     $("other-box").hidden = true;
   }
   const sibs = list.filter(p => p.role === "sibling"), sps = list.filter(p => p.role === "spouse"), fams = list.filter(p => p.role === "brother");
   for (const p of fams) fam.append(nameBtn(p));
   $("grp-fam").hidden = !fams.length;
-  sib.closest(".group").hidden = !sibs.length && list !== people;
+  sib.closest(".group").hidden = !sibs.length && !!ONLY && list.length === 1;
   if (!sibs.length) { const e = document.createElement("span"); e.className = "empty"; e.textContent = "No names yet. Use \"Not on the list\" below."; sib.append(e); }
   for (const p of sibs) sib.append(nameBtn(p));
   for (const p of sps) sp.append(nameBtn(p));
@@ -346,26 +372,26 @@ $("other-go").onclick = () => {
 // ---------- Conversation ----------
 function showChat(name) {
   $("start").hidden = true; $("chat").hidden = false;
-  $("who-title").textContent = "Remembering Mum with " + name;
+  $("who-title").textContent = TITLE + " with " + name;
   $("msgs").textContent = "";
 }
 async function open(p) {
-  store.set("mum-last", p);
+  store.set(NS + "last", p);
   showChat(p.name);
   turns = []; qNow = 0; done = false;
-  const saved = store.get("mum-conv-" + p.key);
+  const saved = store.get(NS + "conv-" + p.key);
   const wait = addWait(saved ? "Picking up where you left off…" : "Claude is getting ready…");
   setBusy(true);
   try {
     let r;
     if (saved && saved.id && saved.token) {
       try { r = await call("resume", { k: K, id: saved.id, token: saved.token }); C = { ...p, id: saved.id, token: saved.token }; }
-      catch (e) { if (e.code !== "not_found") throw e; store.set("mum-conv-" + p.key, null); }
+      catch (e) { if (e.code !== "not_found") throw e; store.set(NS + "conv-" + p.key, null); }
     }
     if (!r) {
-      r = await call("start", p.personId ? { k: K, personId: p.personId } : { k: K, name: p.name, role: p.role });
+      r = await call("start", p.personId ? { k: K, personId: p.personId, topic: TOPIC } : { k: K, name: p.name, role: p.role, topic: TOPIC });
       C = { ...p, id: r.id, token: r.token };
-      store.set("mum-conv-" + p.key, { id: r.id, token: r.token });
+      store.set(NS + "conv-" + p.key, { id: r.id, token: r.token });
     }
     wait.remove();
     C.role = r.role || p.role;
@@ -383,7 +409,7 @@ async function open(p) {
   } finally { setBusy(false); }
 }
 function back() {
-  store.set("mum-last", null);
+  store.set(NS + "last", null);
   C = null; $("chat").hidden = true; $("start").hidden = false; $("menu").hidden = true;
 }
 
@@ -452,15 +478,15 @@ function finishPanel() {
 }
 
 // ---------- Copies ----------
-function asText(name, list) {
-  const lines = [`# ${name} on Mum`, ""];
+function asText(name, list, topic = TOPIC) {
+  const lines = [`# ${name} on ${topic === "dad" ? "Dad" : "Mum"}`, ""];
   for (const m of list) lines.push(m.role === "assistant" ? `Claude: ${clean(m.content)}` : `${name}: ${m.content}`, "");
   return lines.join("\n");
 }
-function download(name, list) {
-  const blob = new Blob([asText(name, list)], { type: "text/markdown" });
+function download(name, list, topic = TOPIC) {
+  const blob = new Blob([asText(name, list, topic)], { type: "text/markdown" });
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = `${slug(name)}-on-mum.md`;
+  a.href = URL.createObjectURL(blob); a.download = `${slug(name)}-on-${topic === "dad" ? "dad" : "mum"}.md`;
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
@@ -563,6 +589,9 @@ async function loadPanel() {
   const link = location.origin + location.pathname + "?k=" + encodeURIComponent(d.invite_code);
   $("share-link").textContent = link;
   $("share-copy").onclick = () => navigator.clipboard.writeText(link).then(() => { $("share-copy").textContent = "Copied"; }, () => { $("share-copy").textContent = "Select and copy it"; });
+  const dadLink = link + "&t=dad";
+  $("share-link-dad").textContent = dadLink;
+  $("share-copy-dad").onclick = () => navigator.clipboard.writeText(dadLink).then(() => { $("share-copy-dad").textContent = "Copied"; }, () => { $("share-copy-dad").textContent = "Select and copy it"; });
   renderConvs(d.conversations); renderPlist(d.people);
 }
 function renderConvs(list) {
@@ -571,7 +600,7 @@ function renderConvs(list) {
   for (const r of list) {
     const item = document.createElement("div"); item.className = "resp-item";
     const left = document.createElement("div");
-    const n = document.createElement("span"); n.className = "who"; n.textContent = r.name;
+    const n = document.createElement("span"); n.className = "who"; n.textContent = r.name + (r.topic === "dad" ? " · on Dad" : " · on Mum");
     const pill = document.createElement("span"); pill.className = "pill"; pill.textContent = r.done ? "Finished" : `Question ${Math.max(1, r.q || 0)} of ${r.total}`;
     const meta = document.createElement("div"); meta.className = "meta"; meta.textContent = `${r.answers} answers · last active ${fmtDate(r.updated_at)}`;
     left.append(n, pill, meta);
@@ -579,7 +608,7 @@ function renderConvs(list) {
     const view = document.createElement("button"); view.className = "btn"; view.type = "button"; view.textContent = "Read";
     view.onclick = () => openTranscript(r.id);
     const get = document.createElement("button"); get.className = "btn"; get.type = "button"; get.textContent = "Download";
-    get.onclick = async () => { try { const c = await call("admin_get", { id: r.id }, jwt); download(c.name, c.turns); } catch { get.textContent = "Couldn't download"; } };
+    get.onclick = async () => { try { const c = await call("admin_get", { id: r.id }, jwt); download(c.name, c.turns, c.topic); } catch { get.textContent = "Couldn't download"; } };
     acts.append(view, get); item.append(left, acts); box.append(item);
   }
 }
@@ -589,7 +618,7 @@ async function openTranscript(id) {
   try { c = await call("admin_get", { id }, jwt); } catch { v.textContent = "Couldn't load this conversation."; return; }
   v.textContent = "";
   const head = document.createElement("div"); head.className = "row";
-  const h = document.createElement("h2"); h.textContent = c.name; h.style.flex = "1";
+  const h = document.createElement("h2"); h.textContent = c.name + (c.topic === "dad" ? " on Dad" : " on Mum"); h.style.flex = "1";
   const close = document.createElement("button"); close.className = "btn quiet"; close.type = "button"; close.textContent = "Close";
   close.onclick = () => { v.hidden = true; v.textContent = ""; };
   head.append(h, close);
@@ -641,8 +670,8 @@ async function boot() {
     const n = $("start-err"); n.hidden = false; n.textContent = msgFor(e);
     return;
   }
-  const last = store.get("mum-last");
-  if (last && last.key && last.name && store.get("mum-conv-" + last.key)) open(last);
+  const last = store.get(NS + "last");
+  if (last && last.key && last.name && store.get(NS + "conv-" + last.key)) open(last);
 }
 boot();
 })();
