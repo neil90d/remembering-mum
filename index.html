@@ -106,6 +106,7 @@ input[type=text] { flex: 1 1 12rem; }
 .c-actions .left, .c-actions .right { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
 #mic.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .hint { color: var(--muted); font-size: 0.8rem; }
+#send-hint { color: var(--accent); font-size: 0.85rem; font-weight: 500; }
 #partial { color: var(--muted); font-style: italic; font-size: 0.9rem; }
 .menu { display: grid; gap: 0.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem; }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
@@ -253,6 +254,7 @@ input[type=text] { flex: 1 1 12rem; }
           <button class="btn primary" id="send-btn" type="button">Send</button>
         </div>
       </div>
+      <span id="send-hint" hidden role="status">Tap Send when you've finished, so your answer is saved.</span>
       <span class="hint" id="mic-hint" hidden>On a phone, tap the microphone on your keyboard to talk instead of typing.</span>
     </div>
   </div>
@@ -398,6 +400,7 @@ async function open(p) {
     turns = r.turns || []; qNow = r.q || 0; done = !!r.done;
     turns.forEach(t => addMsg(t.role, t.content));
     if (turns.length && turns[turns.length - 1].role === "user") { lastFailed = "retry"; $("retry-btn").hidden = false; }
+    restoreDraft();
     updateProgress(); scrollDown();
     const lastC = [...turns].reverse().find(t => t.role === "assistant");
     if (lastC && turns.length <= 1) speak(clean(lastC.content));
@@ -447,6 +450,7 @@ async function exchange(action, text) {
     turns.push({ role: "assistant", content: r.text, at: Date.now() });
     addMsg("assistant", r.text);
     qNow = r.q || qNow; done = !!r.done; lastFailed = null;
+    const answered = [...turns].reverse().find(t => t.role === "user"); if (answered) clearDraftIf(answered.content.trim());
     updateProgress(); speak(clean(r.text));
     if (done) finishPanel();
   } catch (e) {
@@ -454,13 +458,26 @@ async function exchange(action, text) {
     lastFailed = "retry"; $("retry-btn").hidden = false;
   } finally { setBusy(false); scrollDown(); }
 }
+// Unsent words in the answer box are kept per conversation, so a reload or a closed page doesn't lose them.
+function draftKey() { return C && C.id ? NS + "draft-" + C.id : null; }
+function saveDraft() { const k = draftKey(); if (k) store.set(k, $("reply").value.trim() ? $("reply").value : null); }
+function clearDraftIf(text) { const k = draftKey(); if (k && String(store.get(k) || "").trim() === text) store.set(k, null); }
+function restoreDraft() {
+  const k = draftKey(); let d = k ? store.get(k) : null;
+  const lastUser = [...turns].reverse().find(t => t.role === "user");
+  if (d && (done || (lastUser && turns[turns.length - 1].role === "user" && lastUser.content.trim() === d.trim()))) { store.set(k, null); d = null; }
+  $("reply").value = typeof d === "string" ? d : ""; autoSize(); sendHint();
+}
+function sendHint() { $("send-hint").hidden = !(listening || $("reply").value.trim()); }
+$("reply").addEventListener("input", () => { saveDraft(); sendHint(); });
 function send(text) {
   text = String(text || "").trim();
   if (!text || busy || !C) return;
+  if (listening && rec) rec.stop();
   stopSpeaking();
   turns.push({ role: "user", content: text, at: Date.now() });
   addMsg("user", text);
-  $("reply").value = ""; autoSize(); scrollDown();
+  $("reply").value = ""; autoSize(); sendHint(); scrollDown();
   exchange("say", text);
 }
 $("send-btn").onclick = () => send($("reply").value);
@@ -532,7 +549,7 @@ if (SR) {
         const r = ev.results[i];
         if (r.isFinal) finalText += r[0].transcript.trim() + " "; else interim += r[0].transcript;
       }
-      $("reply").value = (base + finalText).trimStart(); autoSize();
+      $("reply").value = (base + finalText).trimStart(); autoSize(); saveDraft(); sendHint();
       $("partial").hidden = !interim; $("partial").textContent = interim;
     };
     rec.onstart = () => setListening(true);
@@ -546,6 +563,7 @@ function setListening(on) {
   $("mic").classList.toggle("on", on);
   $("mic").setAttribute("aria-pressed", String(on));
   $("mic").textContent = on ? "Listening… tap to stop" : "Talk";
+  sendHint();
 }
 
 // ---------- Neil's private view ----------
