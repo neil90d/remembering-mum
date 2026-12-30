@@ -208,7 +208,6 @@ function draw() {
   const h = el("h1", { tabIndex: -1 }, st.q); view.append(h);
   if (st.home) view.append(el("div", { class: "home" }, el("b", {}, st.home.street), el("span", {}, st.home.years)));
   if (st.sub) view.append(el("p", { class: "sub" }, st.sub));
-  if (st.recap) view.append(el("ul", { class: "recap" }, ...S.steps.filter(x => x.home).map(x => { const n = homeNow(x); return el("li", {}, n.street, el("small", {}, n.years)); })));
 
   const extra = el("div", { class: "box" }); // boxes that open under a chosen button
   const noteBox = () => st.note && view.append(fields([{ id: "note", kind: "long", label: st.note }], () => a.note || "", (f, v) => change(x => { x.note = v; }, true)), el("p", { class: "hint" }, MIC()));
@@ -246,6 +245,7 @@ function draw() {
     sync(); view.append(extra); opened(false);
   }
   if (!st.noteFirst) noteBox();
+  if (st.recap) view.append(el("p", { class: "sub" }, "The ones we have so far:"), el("ul", { class: "recap" }, ...S.steps.filter(x => x.home).map(x => { const n = homeNow(x); return el("li", {}, n.street, el("small", {}, n.years)); })));
   nextLabel(); status(""); h.focus({ preventScroll: true });
 }
 function nextLabel() {
