@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Remembering Mum: a few quick questions</title>
+<meta property="og:title" content="Remembering Mum: a few quick questions">
+<meta property="og:description" content="One at a time, and mostly just a tap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:root {
+  color-scheme: light;
+  --bg: #eef1ed; --surface: #fbfcfa; --ink: #1d2723; --muted: #4f5c56; --line: #b9c5bd;
+  --accent: #2f5b4d; --accent-ink: #ffffff; --accent-soft: #d8e7df; --warn: #7a4d0c; --warn-soft: #f6ecd9;
+  --display: "Literata", Georgia, "Times New Roman", serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #131917; --surface: #1d2622; --ink: #e8eeea; --muted: #a9b6af; --line: #46554e;
+    --accent: #8cbba9; --accent-ink: #10211b; --accent-soft: #274036; --warn: #e6b866; --warn-soft: #3a2f1c;
+  }
+}
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 400 1.1875rem/1.5 var(--body); display: flex; flex-direction: column; min-height: 100dvh; -webkit-text-size-adjust: 100%; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { width: 100%; max-width: 600px; margin: 0 auto; padding-inline: max(20px, env(safe-area-inset-left, 0px)); }
+header { padding-top: max(14px, env(safe-area-inset-top, 0px)); }
+.count { display: flex; justify-content: space-between; gap: 1rem; font-size: 1rem; color: var(--muted); padding-bottom: 8px; font-variant-numeric: tabular-nums; }
+.track { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.track i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+main { flex: 1; padding-block: 26px 28px; }
+main .wrap { display: grid; gap: 18px; align-content: start; }
+h1 { font: 500 1.75rem/1.25 var(--display); margin: 0; text-wrap: balance; outline: none; }
+p { margin: 0; }
+.sub { color: var(--muted); }
+.home { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 4px; }
+.home b { font: 600 1.5rem/1.25 var(--display); }
+.home span { font-size: 1.25rem; }
+.recap { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.recap li { padding: 10px 18px; font-size: 1.0625rem; }
+.recap li + li { border-top: 1px solid var(--line); }
+.recap small { display: block; font-size: 1rem; color: var(--muted); }
+.opts { display: grid; gap: 12px; }
+.opt { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; text-align: left; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 12px 18px; font-size: 1.25rem; font-weight: 500; line-height: 1.3; }
+.opt::before { content: ""; flex: none; width: 30px; height: 30px; border: 2px solid var(--muted); border-radius: 50%; background: center / 20px no-repeat; }
+.multi .opt::before { border-radius: 8px; }
+.opt[aria-pressed="true"], .opt[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.opt[aria-pressed="true"]::before, .opt[aria-checked="true"]::before { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 5px var(--accent-soft); }
+.box { display: grid; gap: 14px; }
+.box label { display: grid; gap: 6px; font-weight: 500; }
+.years { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+input, textarea { width: 100%; background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 13px 15px; font-size: 1.25rem; }
+textarea { min-height: 112px; resize: none; line-height: 1.4; }
+.hint { font-size: 1.0625rem; color: var(--muted); }
+.item { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; }
+.item > strong { font: 600 1.125rem/1.3 var(--display); }
+.plain { background: none; border: 2px solid var(--accent); color: var(--accent); border-radius: 14px; min-height: 58px; padding: 10px 18px; font-weight: 600; }
+footer { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding-block: 12px max(12px, env(safe-area-inset-bottom, 0px)); }
+.nav { display: grid; grid-template-columns: minmax(100px, 1fr) 2fr; gap: 12px; }
+.nav.one { grid-template-columns: 1fr; }
+.nav button { min-height: 62px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); font-size: 1.25rem; font-weight: 600; }
+.nav .go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.nav .skip { background: var(--surface); border-color: var(--accent); color: var(--accent); }
+.saved { font-size: 1rem; color: var(--muted); text-align: center; min-height: 1.5em; padding-top: 6px; }
+.saved.bad { color: var(--warn); font-weight: 500; }
+.note { background: var(--warn-soft); color: var(--warn); border-radius: 14px; padding: 14px 18px; font-weight: 500; }
+.review { display: grid; gap: 10px; }
+.review button { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 13px 18px; }
+.review small { display: block; font-size: 1rem; color: var(--muted); }
+.review span { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .track i { transition: none; } }
+</style>
+</head>
+<body>
+<header id="top" hidden><div class="wrap"><div class="count"><span id="kicker"></span><span id="count"></span></div><div class="track"><i id="bar"></i></div></div></header>
+<main><div class="wrap" id="view"><p class="sub">Opening…</p></div></main>
+<footer id="foot" hidden><div class="wrap"><div class="nav" id="nav"><button type="button" id="back">Back</button><button type="button" id="next"></button></div><div class="saved" id="saved" role="status"></div></div></footer>
+
+<script>
+(() => {
+"use strict";
+// Questions, names and answers live in the locked database, never in this file.
+const URL_ = "https://ywkpqdrsvesygccrtlbn.supabase.co/functions/v1/questions";
+const KEY = "sb_publishable_XTVYLMyrPhMoN3-i6fQ2dw_AihxGgEO"; // public by design
+const T = new URLSearchParams(location.search).get("p") || "";
+const $ = id => document.getElementById(id);
+const view = $("view");
+const LS = "quick-" + T;
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } },
+  set(v) { try { localStorage.setItem(LS, JSON.stringify(v)); } catch {} }
+};
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("aria-") || k === "role" || k === "for") e.setAttribute(k, v);
+    else e[k] = v;
+  }
+  e.append(...kids.filter(k => k != null && k !== ""));
+  return e;
+}
+async function call(body) {
+  let res;
+  try { res = await fetch(URL_, { method: "POST", headers: { "Content-Type": "application/json", apikey: KEY }, keepalive: true, body: JSON.stringify({ t: T, ...body }) }); }
+  catch { throw { code: "network" }; }
+  let d = {}; try { d = await res.json(); } catch {}
+  if (!res.ok) throw { code: d.error || "server_error", status: res.status };
+  return d;
+}
+
+let S = null;        // {name, title, intro, steps}
+let A = {};          // answers by step id
+let i = -1;          // current step; -1 welcome, steps.length finished
+let editing = false; // came from the "look over my answers" list
+let done = false;
+
+// ---------- Saving: every change goes into a queue kept on this phone until the server has it ----------
+let queue = {}, flushing = null, retry = 0, timer = 0, typing = 0;
+const persist = () => store.set({ queue });
+function put(step, answer) { if (answer) A[step] = answer; else delete A[step]; queue[step] = answer || null; persist(); }
+function status(t, bad) { $("saved").textContent = t; $("saved").classList.toggle("bad", !!bad); }
+function flush() {
+  clearTimeout(timer); clearTimeout(typing);
+  return flushing ||= (async () => {
+    try {
+      for (let k; (k = Object.keys(queue)[0]) !== undefined;) {
+        const sent = queue[k];
+        if (k === "@") await call({ action: "save", ...sent });
+        else await call({ action: "save", step: k, answer: sent });
+        if (queue[k] === sent) { delete queue[k]; persist(); }
+      }
+      retry = 0; status("Saved");
+      return true;
+    } catch (e) {
+      if (e.code === "bad_step") { delete queue[Object.keys(queue)[0]]; persist(); } // the question set changed since
+      retry = Math.min(retry + 1, 5);
+      status("Not saved yet. Your answers are safe on this phone and I'll keep trying.", true);
+      timer = setTimeout(flush, 2000 * 2 ** retry);
+      return false;
+    } finally { flushing = null; }
+  })();
+}
+addEventListener("online", flush);
+addEventListener("pagehide", () => { if (Object.keys(queue).length) flush(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && Object.keys(queue).length) flush(); });
+
+// ---------- Answers ----------
+const cur = () => S.steps[i];
+const has = a => !!a && !!(a.pick || (a.picks && a.picks.length) || (a.note || "").trim() || (a.list || []).some(x => Object.values(x).some(v => v.trim())));
+function change(fn, soon) {
+  const id = cur().id, a = structuredClone(A[id] || {});
+  fn(a); delete a.at;
+  put(id, has(a) ? a : null);
+  nextLabel();
+  if (soon) { clearTimeout(typing); status(""); typing = setTimeout(flush, 900); } else flush();
+}
+function place(id, more = {}) { queue["@"] = { ...(queue["@"] || {}), at: id, ...more }; persist(); }
+
+// ---------- Pieces of a screen ----------
+const MIC = "Tap the microphone on your keyboard and just talk, if that's easier. Don't worry about spelling.";
+function field(f, value, on) {
+  const input = f.kind === "long"
+    ? el("textarea", { value, rows: 3 })
+    : el("input", { type: "text", value, inputMode: f.kind === "year" ? "numeric" : "text", autocomplete: "off" });
+  input.maxLength = f.kind === "long" ? 6000 : 200;
+  input.oninput = () => { if (f.kind === "long") grow(input); on(input.value); };
+  if (f.kind === "long") setTimeout(() => grow(input));
+  return el("label", {}, f.label, input);
+}
+function grow(t) { t.style.height = "auto"; t.style.height = Math.max(112, t.scrollHeight + 4) + "px"; }
+function fields(list, get, set) {
+  const out = el("div", { class: "box" }); let years = null;
+  for (const f of list) {
+    const e = field(f, get(f), v => set(f, v));
+    if (f.kind === "year") { if (!years) { years = el("div", { class: "years" }); out.append(years); } years.append(e); }
+    else { years = null; out.append(e); }
+  }
+  return out;
+}
+const yearsText = (from, to) => from && to ? `${from} to ${to}` : from ? `From ${from}` : to ? `Until ${to}` : "Years not known";
+function homeNow(st) { // the home as it stands, with this person's corrections
+  const a = A[st.id], opt = a && (st.options || []).find(o => o.v === a.pick), h = st.home;
+  if (!opt || !opt.fields) return { street: h.street, years: h.years };
+  const f = { ...Object.fromEntries(opt.fields.map(x => [x.id, x.value || ""])), ...(a.fields || {}) };
+  return { street: (f.street || "").trim() || h.street, years: yearsText((f.from || "").trim(), (f.to || "").trim()) };
+}
+
+function draw() {
+  const st = cur(), a = A[st.id] || {};
+  view.replaceChildren(); window.scrollTo(0, 0);
+  $("top").hidden = false; $("foot").hidden = false; $("nav").classList.remove("one"); $("back").hidden = false;
+  $("kicker").textContent = st.section || ""; $("count").textContent = `${i + 1} of ${S.steps.length}`;
+  $("bar").style.width = (i + 1) / S.steps.length * 100 + "%";
+  const h = el("h1", { tabIndex: -1 }, st.q); view.append(h);
+  if (st.home) view.append(el("div", { class: "home" }, el("b", {}, st.home.street), el("span", {}, st.home.years)));
+  if (st.sub) view.append(el("p", { class: "sub" }, st.sub));
+  if (st.recap) view.append(el("ul", { class: "recap" }, ...S.steps.filter(x => x.home).map(x => { const n = homeNow(x); return el("li", {}, n.street, el("small", {}, n.years)); })));
+
+  const extra = el("div", { class: "box" }); // boxes that open under a chosen button
+  const noteBox = () => st.note && view.append(fields([{ id: "note", kind: "long", label: st.note }], () => a.note || "", (f, v) => change(x => { x.note = v; }, true)), el("p", { class: "hint" }, MIC));
+  if (st.noteFirst) noteBox();
+  if (st.options) {
+    const g = el("div", { class: "opts" + (st.multi ? " multi" : ""), role: "group", "aria-label": st.q });
+    for (const o of st.options) {
+      const b = el("button", { type: "button", class: "opt", "aria-pressed": "false" }, o.label);
+      b.onclick = () => {
+        change(x => {
+          if (st.multi) {
+            const p = new Set(x.picks || []);
+            if (p.has(o.v)) p.delete(o.v); else { if (o.alone) p.clear(); else for (const q of st.options) if (q.alone) p.delete(q.v); p.add(o.v); }
+            x.picks = [...p];
+          } else if (x.pick === o.v) delete x.pick;
+          else { x.pick = o.v; if (o.fields && !x.fields) x.fields = Object.fromEntries(o.fields.map(f => [f.id, f.value || ""])); if (o.list && !x.list) x.list = [{}]; }
+        });
+        sync(); opened(true);
+      };
+      b.dataset.v = o.v; g.append(b);
+    }
+    view.append(g);
+    const sync = () => { const x = A[st.id] || {}; for (const b of g.children) b.setAttribute("aria-pressed", String(st.multi ? (x.picks || []).includes(b.dataset.v) : x.pick === b.dataset.v)); };
+    const opened = tapped => {
+      extra.replaceChildren(); const x = A[st.id] || {}, o = !st.multi && st.options.find(q => q.v === x.pick);
+      if (!o) return;
+      if (o.fields) extra.append(fields(o.fields, f => ((x.fields || {})[f.id] ?? f.value ?? ""), (f, v) => change(y => { y.fields = { ...(y.fields || {}), [f.id]: v }; }, true)));
+      if (o.list) {
+        (x.list || [{}]).forEach((it, n) => extra.append(el("div", { class: "item" }, el("strong", {}, `${o.list.name} ${n + 1}`),
+          fields(o.list.fields, f => it[f.id] || "", (f, v) => change(y => { y.list ||= [{}]; y.list[n] = { ...(y.list[n] || {}), [f.id]: v }; }, true)))));
+        if ((x.list || []).length < (o.list.max || 5)) extra.append(el("button", { type: "button", class: "plain", onclick: () => { change(y => { y.list = [...(y.list || [{}]), {}]; }); opened(true); } }, o.list.add));
+      }
+      if (extra.childNodes.length) { extra.append(el("p", { class: "hint" }, MIC)); if (tapped) (extra.querySelector(".item:last-of-type") || extra).scrollIntoView({ block: "center", behavior: "smooth" }); }
+    };
+    sync(); view.append(extra); opened(false);
+  }
+  if (!st.noteFirst) noteBox();
+  nextLabel(); status(""); h.focus({ preventScroll: true });
+}
+function nextLabel() {
+  const ok = has(A[cur().id]), n = $("next");
+  n.textContent = editing ? "Done" : ok ? "Next" : "Skip"; n.className = ok || editing ? "go" : "skip";
+}
+function welcome() {
+  const w = S.intro || {};
+  $("top").hidden = true; $("foot").hidden = false; $("nav").classList.add("one"); $("back").hidden = true;
+  view.replaceChildren(el("h1", { tabIndex: -1 }, (w.heading || "Hello {name}").replace("{name}", S.name)), ...(w.lines || []).map(t => el("p", {}, t)), w.note ? el("p", { class: "note" }, w.note) : "");
+  $("next").textContent = w.start || "Start"; $("next").className = "go"; status(""); window.scrollTo(0, 0);
+}
+async function finish() {
+  editing = false;
+  const w = S.intro || {};
+  $("top").hidden = true; $("foot").hidden = false; $("nav").classList.add("one"); $("back").hidden = true;
+  view.replaceChildren(el("h1", { tabIndex: -1 }, "Saving your answers…"));
+  $("next").textContent = "Look over my answers"; $("next").className = "skip"; window.scrollTo(0, 0);
+  if (!done) { place(S.steps[S.steps.length - 1].id, { done: true }); }
+  const ok = !Object.keys(queue).length || (await flush() && (!Object.keys(queue).length || await flush()));
+  if (i !== S.steps.length) return;
+  if (!ok) {
+    view.replaceChildren(el("h1", {}, "Nearly there"), el("p", {}, "Your answers are safe on this phone, but they haven't been sent yet. Check that you're connected, then tap Try again."),
+      el("button", { type: "button", class: "plain", onclick: finish }, "Try again"));
+    return;
+  }
+  done = true;
+  view.replaceChildren(el("h1", { tabIndex: -1 }, `Thank you, ${S.name}`), ...(w.thanks || []).map(t => el("p", {}, t)), w.note ? el("p", { class: "note" }, w.note) : "");
+  status("Everything is saved");
+}
+function said(st) {
+  const a = A[st.id]; if (!has(a)) return "Skipped";
+  const lab = v => (st.options.find(o => o.v === v) || {}).label || v, out = [];
+  if (a.pick) out.push(lab(a.pick));
+  if (a.picks) out.push(a.picks.map(lab).join(", "));
+  const o = (st.options || []).find(x => x.v === a.pick);
+  if (o && o.fields && a.fields) out.push(o.fields.map(f => a.fields[f.id]).filter(Boolean).join(", "));
+  if (o && o.list && a.list) out.push(a.list.map(x => Object.values(x).filter(Boolean).join(", ")).filter(Boolean).join("; "));
+  if (a.note) out.push(a.note);
+  return out.filter(Boolean).join(". ");
+}
+function review() {
+  $("top").hidden = true; $("nav").classList.add("one"); $("back").hidden = true;
+  view.replaceChildren(el("h1", { tabIndex: -1 }, "Your answers"), el("p", { class: "sub" }, "Tap any one to change it."),
+    el("div", { class: "review" }, ...S.steps.map((st, n) => el("button", { type: "button", onclick: () => { editing = true; i = n; draw(); } }, el("small", {}, (st.home ? st.home.street : st.short || st.q)), el("span", {}, said(st))))));
+  $("next").textContent = "All done"; $("next").className = "go"; window.scrollTo(0, 0); i = S.steps.length + 1;
+}
+function show() { if (i < 0) welcome(); else if (i >= S.steps.length) finish(); else draw(); }
+$("next").onclick = () => {
+  if (i === S.steps.length) return review();
+  if (i > S.steps.length) { i = S.steps.length; return finish(); }
+  if (editing) { editing = false; flush(); return review(); }
+  i++; if (i < S.steps.length) { place(cur().id); show(); flush(); } else show();
+};
+$("back").onclick = () => { if (editing) { editing = false; flush(); return review(); } i--; if (i >= 0) place(cur().id); show(); flush(); };
+
+(async function open() {
+  const say = (h, t, again) => view.replaceChildren(el("h1", {}, h), el("p", {}, t), again ? el("button", { type: "button", class: "plain", onclick: () => location.reload() }, "Try again") : "");
+  if (!T) return say("This page needs its link", "Please open the link in the message you were sent.");
+  try {
+    const r = await call({ action: "open" });
+    S = r; A = r.answers || {}; done = !!r.done;
+    queue = store.get().queue || {}; // anything typed here that never reached the server
+    for (const [k, v] of Object.entries(queue)) if (k !== "@") { if (v) A[k] = v; else delete A[k]; }
+    const at = (queue["@"] && queue["@"].at) || r.at;
+    i = done ? S.steps.length : at ? Math.max(0, S.steps.findIndex(s => s.id === at)) : -1;
+    show(); if (Object.keys(queue).length) flush();
+  } catch (e) {
+    if (e && e.code === "bad_link") say("This link doesn't seem right", "Please open the link in the message again. If it still doesn't work, let the person who sent it know.");
+    else { console.error(e); say("This didn't open", "Check that you're connected, then try again. Anything you've already answered is safe.", true); }
+  }
+})();
+})();
+</script>
+</body>
+</html>
