@@ -90,7 +90,7 @@ footer { position: sticky; bottom: 0; background: var(--bg); border-top: 1px sol
 // Questions, names and answers live in the locked database, never in this file.
 const URL_ = "https://ywkpqdrsvesygccrtlbn.supabase.co/functions/v1/questions";
 const KEY = "sb_publishable_XTVYLMyrPhMoN3-i6fQ2dw_AihxGgEO"; // public by design
-const T = new URLSearchParams(location.search).get("p") || "";
+const T = new URLSearchParams(location.search).get("p") || new URLSearchParams(location.hash.slice(1)).get("p") || ""; // #p= keeps the code out of server logs
 const $ = id => document.getElementById(id);
 const view = $("view");
 const LS = "quick-" + T;
