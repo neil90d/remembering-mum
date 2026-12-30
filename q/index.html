@@ -166,13 +166,16 @@ function change(fn, soon) {
 function place(id, more = {}) { queue["@"] = { ...(queue["@"] || {}), at: id, ...more }; persist(); }
 
 // ---------- Pieces of a screen ----------
-const MIC = "Tap the microphone on your keyboard and just talk, if that's easier. Don't worry about spelling.";
+const MIC = () => `Tap the microphone on your keyboard and just talk, if that's easier, then tap ${editing ? "Done" : "Next"}. Don't worry about spelling.`;
 function field(f, value, on) {
   const input = f.kind === "long"
     ? el("textarea", { value, rows: 3 })
     : el("input", { type: "text", value, inputMode: f.kind === "year" ? "numeric" : "text", autocomplete: "off" });
   input.maxLength = f.kind === "long" ? 6000 : 200;
-  input.oninput = () => { if (f.kind === "long") grow(input); on(input.value); };
+  // Dictation can put words in the box without the usual typing event, so check again on leaving it and on Next.
+  let last = value;
+  input.commit = () => { if (input.value === last) return; last = input.value; if (f.kind === "long") grow(input); on(last); };
+  input.oninput = input.onchange = input.onblur = input.commit;
   if (f.kind === "long") setTimeout(() => grow(input));
   return el("label", {}, f.label, input);
 }
@@ -186,6 +189,7 @@ function fields(list, get, set) {
   }
   return out;
 }
+const commitAll = () => { for (const e of view.querySelectorAll("input, textarea")) if (e.commit) e.commit(); };
 const yearsText = (from, to) => from && to ? `${from} to ${to}` : from ? `From ${from}` : to ? `Until ${to}` : "Years not known";
 function homeNow(st) { // the home as it stands, with this person's corrections
   const a = A[st.id], opt = a && (st.options || []).find(o => o.v === a.pick), h = st.home;
@@ -206,7 +210,7 @@ function draw() {
   if (st.recap) view.append(el("ul", { class: "recap" }, ...S.steps.filter(x => x.home).map(x => { const n = homeNow(x); return el("li", {}, n.street, el("small", {}, n.years)); })));
 
   const extra = el("div", { class: "box" }); // boxes that open under a chosen button
-  const noteBox = () => st.note && view.append(fields([{ id: "note", kind: "long", label: st.note }], () => a.note || "", (f, v) => change(x => { x.note = v; }, true)), el("p", { class: "hint" }, MIC));
+  const noteBox = () => st.note && view.append(fields([{ id: "note", kind: "long", label: st.note }], () => a.note || "", (f, v) => change(x => { x.note = v; }, true)), el("p", { class: "hint" }, MIC()));
   if (st.noteFirst) noteBox();
   if (st.options) {
     const g = el("div", { class: "opts" + (st.multi ? " multi" : ""), role: "group", "aria-label": st.q });
@@ -236,7 +240,7 @@ function draw() {
           fields(o.list.fields, f => it[f.id] || "", (f, v) => change(y => { y.list ||= [{}]; y.list[n] = { ...(y.list[n] || {}), [f.id]: v }; }, true)))));
         if ((x.list || []).length < (o.list.max || 5)) extra.append(el("button", { type: "button", class: "plain", onclick: () => { change(y => { y.list = [...(y.list || [{}]), {}]; }); opened(true); } }, o.list.add));
       }
-      if (extra.childNodes.length) { extra.append(el("p", { class: "hint" }, MIC)); if (tapped) (extra.querySelector(".item:last-of-type") || extra).scrollIntoView({ block: "center", behavior: "smooth" }); }
+      if (extra.childNodes.length) { extra.append(el("p", { class: "hint" }, MIC())); if (tapped) (extra.querySelector(".item:last-of-type") || extra).scrollIntoView({ block: "center", behavior: "smooth" }); }
     };
     sync(); view.append(extra); opened(false);
   }
@@ -290,12 +294,13 @@ function review() {
 }
 function show() { if (i < 0) welcome(); else if (i >= S.steps.length) finish(); else draw(); }
 $("next").onclick = () => {
+  commitAll();
   if (i === S.steps.length) return review();
   if (i > S.steps.length) { i = S.steps.length; return finish(); }
   if (editing) { editing = false; flush(); return review(); }
   i++; if (i < S.steps.length) { place(cur().id); show(); flush(); } else show();
 };
-$("back").onclick = () => { if (editing) { editing = false; flush(); return review(); } i--; if (i >= 0) place(cur().id); show(); flush(); };
+$("back").onclick = () => { commitAll(); if (editing) { editing = false; flush(); return review(); } i--; if (i >= 0) place(cur().id); show(); flush(); };
 
 (async function open() {
   const say = (h, t, again) => view.replaceChildren(el("h1", {}, h), el("p", {}, t), again ? el("button", { type: "button", class: "plain", onclick: () => location.reload() }, "Try again") : "");
